@@ -439,6 +439,8 @@ function updateParticles() {
 /* =========================================================
    입력 (Pointer Events: 첫 손가락만, 손바닥/연타 방어)
    ========================================================= */
+// iPad Safari는 손가락 접촉 크기를 실제보다 크게 보고하는 경우가 있어 넉넉히 잡음
+const PALM = 160;
 let pid = null, touchStart = 0, tmode = 'slide', path = [], taps = [], wobbleUntil = 0;
 
 function pathLen(ms) {
@@ -455,7 +457,7 @@ cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   audioUnlock(); keepAwake();
   if (pid !== null) return;                                    // 두 번째 손가락 무시
-  if (e.pointerType === 'touch' && (e.width > 60 || e.height > 60)) return;  // 손바닥 무시
+  if (e.pointerType === 'touch' && Math.max(e.width || 0, e.height || 0) > PALM) return;  // 손바닥 무시
   pid = e.pointerId;
   try { cv.setPointerCapture(pid); } catch (_) {}
   const now = performance.now();
@@ -471,7 +473,6 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   if (e.pointerId !== pid) return;
   e.preventDefault();
-  if (e.pointerType === 'touch' && (e.width > 60 || e.height > 60)) return;
   const now = performance.now();
   mallet.tx = e.clientX; mallet.ty = e.clientY;
   path.push({ x: e.clientX, y: e.clientY, t: now });
